@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Axion City</title>
+  <meta name="claude:search" content="Smart city management dashboard for New York City. A white 3D city you can drag, zoom and search, with live traffic, a blue hospital tower, and panels for energy consumption, air quality, AI predictions, urban security, active events and alerts by zone. Also described as a digital twin, urban operations centre or city control room.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Axion City, a smart city management dashboard with an interactive 3D map.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/lexend.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></symbol>
+    <symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" /></symbol>
+    <symbol id="i-sprout" viewBox="0 0 24 24"><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" /><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" /><path d="M5 21h14" /></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></symbol>
+    <symbol id="i-net" viewBox="0 0 24 24"><rect x="16" y="16" width="6" height="6" rx="1" /><rect x="2" y="16" width="6" height="6" rx="1" /><rect x="9" y="2" width="6" height="6" rx="1" /><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" /><path d="M12 12V8" /></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 18V5" /><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294" /><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77" /><path d="M18 18a4 4 0 0 0 2-7.465" /><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517" /><path d="M6 18a4 4 0 0 1-2-7.465" /><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" /></symbol>
+    <symbol id="i-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol>
+    <symbol id="i-radio" viewBox="0 0 24 24"><path d="M16.247 7.761a6 6 0 0 1 0 8.478" /><path d="M19.075 4.933a10 10 0 0 1 0 14.134" /><path d="M4.925 19.067a10 10 0 0 1 0-14.134" /><path d="M7.753 16.239a6 6 0 0 1 0-8.478" /><circle cx="12" cy="12" r="2" /></symbol>
+    <symbol id="i-device" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2" ry="2" /><rect width="20" height="8" x="2" y="14" rx="2" ry="2" /><line x1="6" x2="6.01" y1="6" y2="6" /><line x1="6" x2="6.01" y1="18" y2="18" /></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16" /><circle cx="12" cy="12" r="4" /></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" /><path d="M12 17h.01" /></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="m21 3-7 7" /><path d="m3 21 7-7" /><path d="M9 21H3v-6" /></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="M9 3.600 12 2l3 1.600M18.500 5.500 21 7v3M21 14v3l-2.500 1.500M15 20.400 12 22l-3-1.600M5.500 18.500 3 17v-3M3 10V7l2.500-1.500"/><path d="M8 9.800 12 12l4-2.200M12 12v4.600"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 0 1-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0 1 12 0" /><path d="M4.474 15h-.197a1 1 0 0 0-.969.753l-1.097 4.35a1.5 1.5 0 0 0 1.444 1.898L20.344 22a1.5 1.5 0 0 0 1.446-1.897l-1.098-4.35a1 1 0 0 0-.969-.753h-.197" /><circle cx="12" cy="8" r="2" /></symbol>
+    <symbol id="i-nodes" viewBox="0 0 24 24"><circle cx="15.500" cy="7.500" r="4.500"/><circle cx="6" cy="14.500" r="3"/><circle cx="14.500" cy="18.500" r="2.500"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M15 9l5-5M16 4h4v4M9 15l-5 5M4 16v4h4M9 9 4 4M4 8V4h4M15 15l5 5M20 16v4h-4"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /><rect x="2" y="6" width="14" height="12" rx="2" /></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24"><path d="M10 18v-7" /><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /><path d="M14 18v-7" /><path d="M18 18v-7" /><path d="M3 22h18" /><path d="M6 18v-7" /></symbol>
+    <symbol id="i-hospital" viewBox="0 0 24 24"><path d="M12 7v4" /><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M14 9h-4" /><path d="M18 11h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h2" /><path d="M18 21V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16" /></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M10 12h4" /><path d="M10 8h4" /><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" /><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2c.7 6.2 3.8 9.300 10 10-6.200.7-9.300 3.800-10 10-.7-6.200-3.800-9.300-10-10 6.200-.7 9.300-3.800 10-10z"/></symbol>
+  </svg>
+
+  <a class="skip" href="#energy">Skip to city data</a>
+
+  <div class="app">
+    <div class="stage" id="stage" role="application" aria-label="3D map of the city. Arrow keys turn the view, plus and minus zoom.">
+      <img class="poster" id="poster" src="assets/poster.webp" width="1440" height="810" alt="" fetchpriority="high">
+      <div class="veil" aria-hidden="true"></div>
+      <div class="pins" id="pins">
+        <div class="stem" data-stem="camera"></div>
+        <button class="pin pin--green" data-pin="camera" type="button" aria-label="Meridian Tower cameras"><svg><use href="#i-video"/></svg></button>
+        <div class="stem stem--violet" data-stem="bank"></div>
+        <button class="pin pin--violet" data-pin="bank" type="button" aria-label="First Union Bank"><svg><use href="#i-bank"/></svg></button>
+        <div class="stem stem--blue" data-stem="tip"></div>
+        <div class="tip" data-pin="tip" role="status">
+          <span class="tip__icon"><svg><use id="tipIcon" href="#i-hospital"/></svg></span>
+          <span class="tip__text"><b id="tipName">Hospital central</b><span id="tipNote">Capacity: <em>87%</em></span></span>
+        </div>
+      </div>
+    </div>
+
+    <header class="top">
+      <a class="brand" href="#overview"><img src="assets/logo.svg" width="26" height="33" alt=""><span>Axion City</span></a>
+      <dl class="vitals">
+        <div><svg><use href="#i-pulse"/></svg><dt>City health</dt><dd>98%</dd></div>
+        <div><svg><use href="#i-warn"/></svg><dt>Alerts</dt><dd>0</dd></div>
+        <div><svg><use href="#i-radio"/></svg><dt>Sensors</dt><dd>1.2M</dd></div>
+        <div><svg><use href="#i-device"/></svg><dt>Devices</dt><dd>4.5M</dd></div>
+      </dl>
+      <form class="search" id="search" role="search">
+        <span class="search__mark"><svg><use href="#i-spark"/></svg></span>
+        <input id="query" type="text" placeholder="Search for node, sensor, or sector..." autocomplete="off" role="combobox" aria-label="Search for a node, sensor or sector" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+        <ul class="results" id="results" role="listbox" aria-label="Search results" hidden></ul>
+      </form>
+      <div class="tools">
+        <button type="button" data-pop="notices" aria-label="Notifications"><svg><use href="#i-bell"/></svg></button>
+        <button type="button" data-pop="settings" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
+        <button type="button" data-pop="help" aria-label="Help"><svg><use href="#i-help"/></svg></button>
+        <button type="button" class="avatar" data-pop="account" aria-label="Your account"><img src="assets/avatar.svg" width="44" height="44" alt=""></button>
+      </div>
+    </header>
+
+    <h1>New York City</h1>
+
+    <nav class="rail" id="rail" aria-label="City views">
+      <a href="#overview" aria-label="Overview" aria-current="page"><svg class="solid" viewBox="0 0 24 24"><path d="M4 4h6.500v9H4zM4 16h6.500v4H4zM13.500 4H20v4h-6.500zM13.500 11H20v9h-6.500z"/></svg></a>
+      <a href="#traffic" aria-label="Traffic"><svg><use href="#i-car"/></svg></a>
+      <a href="#energy-grid" aria-label="Energy"><svg><use href="#i-bolt"/></svg></a>
+      <a href="#environment" aria-label="Environment"><svg><use href="#i-sprout"/></svg></a>
+      <a href="#security" aria-label="Security"><svg><use href="#i-shield"/></svg></a>
+      <a href="#network" aria-label="Network"><svg><use href="#i-net"/></svg></a>
+      <a href="#predictions" aria-label="Predictions"><svg><use href="#i-brain"/></svg></a>
+      <button type="button" id="logout" aria-label="Log out"><svg><use href="#i-out"/></svg></button>
+    </nav>
+
+    <section class="energy" id="energy" aria-labelledby="energyTitle">
+      <h2 id="energyTitle">Energy consumption</h2>
+      <span class="energy__now">Current</span>
+      <button class="expand" type="button" data-sheet="energy" aria-label="Expand energy consumption"><svg><use href="#i-expand"/></svg></button>
+      <div class="dial" id="dial"></div>
+      <ul class="mix" id="mix"></ul>
+      <div class="load" id="load"></div>
+    </section>
+
+    <div class="map">
+      <p class="legend" id="legend" hidden></p>
+      <div class="map__bar" role="group" aria-label="Map display">
+        <button type="button" id="mode3d" aria-pressed="true" aria-label="3D view"><svg><use href="#i-cube"/></svg></button>
+        <button type="button" data-pop="layers" aria-label="Layers"><svg><use href="#i-layers"/></svg></button>
+        <button type="button" id="mode2d" aria-pressed="false" aria-label="Map from above"><svg><use href="#i-map"/></svg></button>
+        <button type="button" id="links" aria-pressed="false" aria-label="Show network links"><svg><use href="#i-nodes"/></svg></button>
+      </div>
+      <div class="map__bar" role="group" aria-label="Zoom">
+        <button type="button" id="zoomIn" aria-label="Zoom in"><svg><use href="#i-plus"/></svg></button>
+        <button type="button" id="zoomOut" aria-label="Zoom out"><svg><use href="#i-minus"/></svg></button>
+        <button type="button" id="full" aria-label="Full screen"><svg><use href="#i-full"/></svg></button>
+      </div>
+    </div>
+
+    <section class="card events" aria-labelledby="eventsTitle">
+      <h2 id="eventsTitle">Active events</h2>
+      <button class="expand" type="button" data-sheet="events" aria-label="Expand active events"><svg><use href="#i-expand"/></svg></button>
+      <ul id="events"></ul>
+    </section>
+
+    <section class="card air" aria-labelledby="airTitle">
+      <h2 id="airTitle">Air quality</h2>
+      <p class="air__index"><b>42</b><span>AQI<br><em>(Excellent)</em></span></p>
+      <dl class="air__gases">
+        <div style="--level:62%"><dt>CO2</dt><dd>412 ppm</dd></div>
+        <div style="--level:36%"><dt>NO2</dt><dd>18 μg/m³</dd></div>
+      </dl>
+    </section>
+
+    <section class="card engine" aria-labelledby="engineTitle">
+      <h2 id="engineTitle">Active AI predictive engine</h2>
+      <span class="engine__when">Last update: Today 6:30 AM</span>
+      <button class="expand" type="button" data-sheet="engine" aria-label="Expand predictive engine"><svg><use href="#i-expand"/></svg></button>
+      <img class="engine__orb" src="assets/orb.webp" width="640" height="560" alt="">
+      <ul class="engine__list">
+        <li><h3>Traffic</h3><p>Congestion</p><span class="tag tag--red">+12%</span></li>
+        <li><h3>Infrastructure</h3><p>Low Risk</p><span class="tag tag--green">Stable</span></li>
+        <li><h3>Electrical network</h3><p>Demand</p><span class="tag tag--green">Stable</span></li>
+      </ul>
+    </section>
+
+    <section class="card watch" aria-labelledby="watchTitle">
+      <h2 id="watchTitle">Urban security</h2>
+      <button class="expand" type="button" data-sheet="watch" aria-label="Expand urban security"><svg><use href="#i-expand"/></svg></button>
+      <img class="watch__cam" src="assets/cctv.webp" width="640" height="560" alt="">
+      <dl><dt>Active cameras</dt><dd>2,847</dd><dt>Incidents today</dt><dd>12</dd></dl>
+    </section>
+
+    <section class="card zones" aria-labelledby="zonesTitle">
+      <h2 id="zonesTitle">Alerts by zone</h2>
+      <ul id="zones"></ul>
+      <p class="zones__axis" aria-hidden="true"><span>00</span><span>01</span><span>02</span><span>03</span></p>
+    </section>
+  </div>
+
+  <div class="pop" id="notices" popover><h2>Notifications</h2><ul class="pop__list" id="noticeList"></ul></div>
+  <div class="pop" id="settings" popover>
+    <h2>Settings</h2>
+    <label class="switch">City motion<input type="checkbox" id="setMotion" checked></label>
+    <label class="switch">Haze at the edges<input type="checkbox" id="setHaze" checked></label>
+  </div>
+  <div class="pop" id="help" popover>
+    <h2>Using the map</h2>
+    <dl class="keys">
+      <dt>Turn</dt><dd>Drag, or arrow keys</dd><dt>Move</dt><dd>Shift and drag, or two fingers</dd><dt>Zoom</dt><dd>Scroll, pinch, or + and −</dd><dt>Reset</dt><dd>0, or the 3D view button</dd><dt>Inspect</dt><dd>Select any building</dd><dt>Search</dt><dd>/</dd>
+    </dl>
+    <p class="pop__note">All figures on this dashboard are sample data.</p>
+  </div>
+  <div class="pop" id="account" popover><h2>City operator</h2><button class="line" type="button" data-logout><svg><use href="#i-out"/></svg>Log out</button></div>
+  <div class="pop" id="layers" popover>
+    <h2>Layers</h2>
+    <label class="switch">Traffic flow<input type="checkbox" data-layer="traffic" checked></label>
+    <label class="switch">Supply lines<input type="checkbox" data-layer="energy" checked></label>
+    <label class="switch">Green space<input type="checkbox" data-layer="green" checked></label>
+    <label class="switch">Labels<input type="checkbox" data-layer="labels" checked></label>
+  </div>
+
+  <dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
+    <header><h2 id="sheetTitle"></h2><button type="button" class="expand" id="sheetClose" aria-label="Close"><svg><use href="#i-close"/></svg></button></header>
+    <div id="sheetBody"></div>
+  </dialog>
+
+  <div class="signed-out" id="signedOut" hidden>
+    <img src="assets/logo.svg" width="52" height="66" alt="">
+    <p>You are logged out of Axion City.</p>
+    <button type="button" class="primary" id="login">Log back in</button>
+  </div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
