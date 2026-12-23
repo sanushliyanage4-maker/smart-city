@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <title>Axion City</title>
-  <meta name="claude:search" content="Smart city management dashboard for New York City. A white 3D city you can drag, zoom and search, with live traffic, a blue hospital tower, and panels for energy consumption, air quality, AI predictions, urban security, active events and alerts by zone. Also described as a digital twin, urban operations centre or city control room.">
+  <meta name="claude:search" content="Smart city management dashboard for Colombo. A white 3D city you can drag, zoom and search, with live traffic, a blue hospital tower, and panels for energy consumption, air quality, AI predictions, urban security, active events and alerts by zone. Also described as a digital twin, urban operations centre or city control room.">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Axion City, a smart city management dashboard with an interactive 3D map.">
   <meta name="theme-color" content="#ffffff">
@@ -53,13 +53,13 @@
       <div class="veil" aria-hidden="true"></div>
       <div class="pins" id="pins">
         <div class="stem" data-stem="camera"></div>
-        <button class="pin pin--green" data-pin="camera" type="button" aria-label="Meridian Tower cameras"><svg><use href="#i-video"/></svg></button>
+        <button class="pin pin--green" data-pin="camera" type="button" aria-label="Kollupitiya Tower cameras"><svg><use href="#i-video"/></svg></button>
         <div class="stem stem--violet" data-stem="bank"></div>
-        <button class="pin pin--violet" data-pin="bank" type="button" aria-label="First Union Bank"><svg><use href="#i-bank"/></svg></button>
+        <button class="pin pin--violet" data-pin="bank" type="button" aria-label="Town Hall"><svg><use href="#i-bank"/></svg></button>
         <div class="stem stem--blue" data-stem="tip"></div>
         <div class="tip" data-pin="tip" role="status">
           <span class="tip__icon"><svg><use id="tipIcon" href="#i-hospital"/></svg></span>
-          <span class="tip__text"><b id="tipName">Hospital central</b><span id="tipNote">Capacity: <em>87%</em></span></span>
+          <span class="tip__text"><b id="tipName">National Hospital</b><span id="tipNote">Capacity: <em>87%</em></span></span>
         </div>
       </div>
     </div>
@@ -69,8 +69,8 @@
       <dl class="vitals">
         <div><svg><use href="#i-pulse"/></svg><dt>City health</dt><dd>98%</dd></div>
         <div><svg><use href="#i-warn"/></svg><dt>Alerts</dt><dd>0</dd></div>
-        <div><svg><use href="#i-radio"/></svg><dt>Sensors</dt><dd>1.2M</dd></div>
-        <div><svg><use href="#i-device"/></svg><dt>Devices</dt><dd>4.5M</dd></div>
+        <div><svg><use href="#i-radio"/></svg><dt>Sensors</dt><dd>180K</dd></div>
+        <div><svg><use href="#i-device"/></svg><dt>Devices</dt><dd>640K</dd></div>
       </dl>
       <form class="search" id="search" role="search">
         <span class="search__mark"><svg><use href="#i-spark"/></svg></span>
@@ -85,7 +85,7 @@
       </div>
     </header>
 
-    <h1>New York City</h1>
+    <h1>Colombo</h1>
 
     <nav class="rail" id="rail" aria-label="City views">
       <a href="#overview" aria-label="Overview" aria-current="page"><svg class="solid" viewBox="0 0 24 24"><path d="M4 4h6.500v9H4zM4 16h6.500v4H4zM13.500 4H20v4h-6.500zM13.500 11H20v9h-6.500z"/></svg></a>
@@ -130,10 +130,10 @@
 
     <section class="card air" aria-labelledby="airTitle">
       <h2 id="airTitle">Air quality</h2>
-      <p class="air__index"><b>42</b><span>AQI<br><em>(Excellent)</em></span></p>
+      <p class="air__index"><b>58</b><span>AQI<br><em>(Moderate)</em></span></p>
       <dl class="air__gases">
-        <div style="--level:62%"><dt>CO2</dt><dd>412 ppm</dd></div>
-        <div style="--level:36%"><dt>NO2</dt><dd>18 μg/m³</dd></div>
+        <div style="--level:64%"><dt>CO2</dt><dd>421 ppm</dd></div>
+        <div style="--level:52%"><dt>NO2</dt><dd>27 μg/m³</dd></div>
       </dl>
     </section>
 
@@ -153,7 +153,7 @@
       <h2 id="watchTitle">Urban security</h2>
       <button class="expand" type="button" data-sheet="watch" aria-label="Expand urban security"><svg><use href="#i-expand"/></svg></button>
       <img class="watch__cam" src="assets/cctv.webp" width="640" height="560" alt="">
-      <dl><dt>Active cameras</dt><dd>2,847</dd><dt>Incidents today</dt><dd>12</dd></dl>
+      <dl><dt>Active cameras</dt><dd>1,126</dd><dt>Incidents today</dt><dd>9</dd></dl>
     </section>
 
     <section class="card zones" aria-labelledby="zonesTitle">

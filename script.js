@@ -3956,6 +3956,7 @@ const CAR_TYPES = [
   { length: 5.4, geometry: () => carGeometry([[-2.5, 0.5], [-2.55, 1.05], [-1.7, 1.2], [-0.9, 1.75], [0.5, 1.78], [1.35, 1.2], [2.45, 0.95], [2.6, 0.5]], 2.2, [-1.55, 1.6], 0.45) },
   { length: 5.2, geometry: () => carGeometry([[-2.4, 0.55], [-2.45, 1.3], [-2.0, 2.05], [0.4, 2.1], [1.3, 1.4], [2.35, 1.15], [2.5, 0.55]], 2.35, [-1.5, 1.55], 0.5) },
   { length: 11.5, geometry: () => carGeometry([[-5.6, 0.6], [-5.6, 3.1], [5.4, 3.1], [5.7, 1.6], [5.7, 0.6]], 2.7, [-3.6, 3.7], 0.6) },
+  { length: 3.3, geometry: () => carGeometry([[-1.45, 0.5], [-1.5, 2.1], [-1.05, 2.45], [0.55, 2.4], [1.05, 1.5], [1.55, 1.0], [1.55, 0.5]], 1.75, [-0.95, 1.1], 0.42) },
 ];
 
 const LANE_OFFSET = 4.0;
@@ -3967,8 +3968,8 @@ class Traffic {
   constructor(city, random) {
     this.lanes = [];
     const [px, py] = city.pitch;
-    for (let i = -3; i <= 1; i++) this.addStreet('y', (i + 0.5) * px, -150, 330, py, random);
-    for (let j = -2; j <= 2; j++) this.addStreet('x', (j + 0.5) * py, -300, 160, px, random);
+    for (let i = -2; i <= 1; i++) this.addStreet('y', (i + 0.5) * px, -150, 330, py, random);
+    for (let j = -2; j <= 2; j++) this.addStreet('x', (j + 0.5) * py, -148, 160, px, random);
     this.cars = this.lanes.flatMap((lane) => lane.cars);
     this.time = 0;
   }
@@ -3979,10 +3980,11 @@ class Traffic {
       let s = random() * 20;
       while (s < to - from - 12) {
         const roll = random();
-        cars.push({ s, v: CRUISE, type: roll < 0.55 ? 0 : roll < 0.93 ? 1 : 2, shade: random(), speed: CRUISE * (0.85 + random() * 0.3) });
+        cars.push({ s, v: CRUISE, type: roll < 0.34 ? 0 : roll < 0.5 ? 1 : roll < 0.62 ? 2 : 3,
+          shade: roll >= 0.5 && roll < 0.62 ? 2 : roll >= 0.62 ? 2 + Math.floor(random() * 4) : random(), speed: CRUISE * (0.85 + random() * 0.3) });
         s += 26 + random() * 70;
       }
-      const offset = axis === 'x' ? -direction * LANE_OFFSET : direction * LANE_OFFSET;
+      const offset = axis === 'x' ? direction * LANE_OFFSET : -direction * LANE_OFFSET;
       const lane = { axis, line: at + offset, from, to, direction, pitch, cars };
       cars.forEach((car) => { car.lane = lane; });
       this.lanes.push(lane);
@@ -4076,7 +4078,8 @@ async function createCity(host, { reducedMotion = false, onFrame, onPick } = {})
         vLight = light.xy / 255.0; vWorld = p.xy;
         float m = light.z;
         vAlbedo = m < 0.5 ? vec3(0.84, 0.88, 0.92) : m < 1.5 ? vec3(0.66, 0.72, 0.79) : m < 2.5 ? vec3(0.90, 0.935, 0.96)
-                : m < 3.5 ? vec3(1.0, 1.01, 1.02) : m < 4.5 ? vec3(0.64, 0.71, 0.80) : vec3(0.8);
+                : m < 3.5 ? vec3(1.0, 1.01, 1.02) : m < 4.5 ? vec3(0.64, 0.71, 0.80) : m < 5.5 ? vec3(0.8)
+                : m < 6.5 ? vec3(0.47, 0.74, 0.62) : m < 7.5 ? vec3(0.73, 0.42, 0.72) : m < 8.5 ? vec3(0.79, 0.36, 0.31) : vec3(0.33, 0.47, 0.72);
         vTint = texture2D(tint, vec2((building + 0.5) / ${MAX_BUILDINGS}.0, 0.5));
         gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
       }`,
@@ -4127,7 +4130,25 @@ async function createCity(host, { reducedMotion = false, onFrame, onPick } = {})
         vec3 albedo = mix(road, vec3(0.955, 0.965, 0.985), walk);
         albedo = mix(albedo, vec3(0.56, 0.63, 0.74), fill(abs(d) - 0.12, w) * 0.75);
         albedo = mix(albedo, vec3(0.80, 0.84, 0.90), fill(abs(d + 1.5) - 0.05, w) * 0.5);
-        gl_FragColor = vec4(haze(lit(albedo, bakeLight.x * 0.80, bakeLight.y * 1.05), vWorld), 1.0);
+        vec3 color = haze(lit(albedo, bakeLight.x * 0.80, bakeLight.y * 1.05), vWorld);
+        float x = vWorld.x, y = vWorld.y;
+        if (x < -157.0) {
+          float path = fill(abs(x + 186.0 + 5.0 * sin(y / 34.0)) - 1.6, w);
+          vec3 land = mix(vec3(0.69, 0.84, 0.70), vec3(0.93, 0.91, 0.86), path);
+          land = mix(land, vec3(0.93, 0.89, 0.80), step(x, -197.0));
+          land *= 0.8 + 0.25 * bakeLight.x;
+          float wave = sin(x * 0.22 + sin(y * 0.05) * 3.0) * sin(y * 0.09 + x * 0.03);
+          vec3 sea = mix(vec3(0.40, 0.70, 0.88), vec3(0.30, 0.57, 0.84), smoothstep(-206.0, -330.0, x)) + 0.04 * wave;
+          sea = mix(sea, vec3(1.0), fill(abs(x + 207.0 + 1.5 * sin(y / 7.0)) - 0.9, w) * 0.8);
+          color = mix(land, sea, step(x, -205.0));
+          color = mix(color, haze(color, vWorld), mix(0.45, 0.2, step(x, -205.0)));
+        }
+        vec2 lake = abs(vWorld - vec2(0.0, 191.5)) - vec2(27.0, 25.0);
+        float shore = length(max(lake, 0.0)) + min(max(lake.x, lake.y), 0.0) - 9.0;
+        vec3 water = vec3(0.55, 0.75, 0.85) + 0.025 * sin(x * 0.5 + sin(y * 0.3) * 2.0);
+        water = mix(water, vec3(0.97), fill(abs(shore) - 0.5, w));
+        color = mix(color, mix(water, haze(water, vWorld), 0.45), fill(shore - 0.5, w));
+        gl_FragColor = vec4(color, 1.0);
       }`,
   }));
   scene.add(groundMesh);
@@ -4147,8 +4168,9 @@ async function createCity(host, { reducedMotion = false, onFrame, onPick } = {})
       uniform float green; varying vec2 vLight; varying vec2 vWorld; varying float vTrunk; varying vec3 vLeaf;
       void main() {
         float speckle = fract(sin(dot(floor(vLeaf * 5.0), vec3(12.9, 78.2, 37.7))) * 43758.5);
-        vec3 leaf = mix(vec3(0.70, 0.79, 0.775) * (0.86 + 0.24 * speckle), vec3(0.42, 0.86, 0.50), green);
-        vec3 c = lit(mix(leaf, vec3(0.50, 0.57, 0.62), vTrunk), vLight.x * 1.25, vLight.y * vLight.y * 1.05 - 0.08);
+        vec3 base = vTrunk > 1.5 ? vec3(0.50, 0.73, 0.55) : vec3(0.64, 0.77, 0.70);
+        vec3 leaf = mix(base * (0.86 + 0.24 * speckle), vec3(0.42, 0.86, 0.50), green);
+        vec3 c = lit(mix(leaf, vec3(0.50, 0.57, 0.62), step(0.5, vTrunk) * step(vTrunk, 1.5)), vLight.x * 1.25, vLight.y * vLight.y * 1.05 - 0.08);
         gl_FragColor = vec4(mix(haze(c, vWorld), c, green * 0.6), 1.0);
       }`,
   });
@@ -4195,8 +4217,8 @@ async function createCity(host, { reducedMotion = false, onFrame, onPick } = {})
       }
       index.push(base, base + 1, base + 2, base, base + 2, base + 3);
     };
-    for (let i = -4; i <= 1; i++) strip('y', (i + 0.5) * city.pitch[0], -170, 420, i);
-    for (let j = -2; j <= 3; j++) strip('x', (j + 0.5) * city.pitch[1], -380, 170, j + 9);
+    for (let i = -2; i <= 1; i++) strip('y', (i + 0.5) * city.pitch[0], -170, 420, i);
+    for (let j = -2; j <= 3; j++) strip('x', (j + 0.5) * city.pitch[1], -153, 170, j + 9);
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
     geometry.setAttribute('trail', new THREE.Float32BufferAttribute(trail, 3));
@@ -4237,8 +4259,8 @@ async function createCity(host, { reducedMotion = false, onFrame, onPick } = {})
   const [hx0, hx1, hy0, hy1, hh] = city.hospital;
   const greenZones = { value: 1 };
   zone([-38.6, -23.5, -39, -30], 0.12, [0.36, 0.93, 0.42], { fill: 0.24, border: 0.42, strength: greenZones });
-  zone(roofOf('Meridian Tower', 0.4), 26.55, [0.44, 0.86, 0.42], { fill: 0.62, border: 0.3, marker: 1 });
-  zone(roofOf('First Union Bank', 0.3), 12.85, [0.45, 0.46, 0.93], { fill: 0.42, border: 0.3, hatch: 0.6, marker: 1 });
+  zone(roofOf('Kollupitiya Tower', 0.4), 26.55, [0.44, 0.86, 0.42], { fill: 0.62, border: 0.3, marker: 1 });
+  zone([-4, 19, 81, 100], 0.14, [0.45, 0.46, 0.93], { fill: 0.22, border: 0.4, hatch: 0.6 });
   zone([hx0 - 3.6, hx1 + 1.6, hy0 - 0.4, hy1 + 4.6], hh + 3.2, [0.24, 0.36, 0.82], { fill: 0.62, border: 0.16, hatch: 1 });
   zone([hx0, hx1, hy0, hy1], hh + 0.5, [0.17, 0.27, 0.86], { fill: 0.24, border: 0, marker: 1 });
 
@@ -4341,6 +4363,7 @@ async function createCity(host, { reducedMotion = false, onFrame, onPick } = {})
         vec3 n = normalize(vN);
         float light = 0.60 + 0.30 * max(n.z, 0.0) + 0.30 * max(dot(n, vec3(0.42, 0.55, 0.72)), 0.0);
         vec3 paint = mix(vec3(0.62, 0.70, 0.79), vec3(0.93, 0.96, 0.98), step(0.4, vShade));
+        if (vShade > 1.5) paint = vShade < 2.5 ? vec3(0.82, 0.22, 0.19) : vShade < 3.5 ? vec3(0.20, 0.62, 0.36) : vShade < 4.5 ? vec3(0.96, 0.74, 0.20) : vec3(0.20, 0.40, 0.82);
         float glass = smoothstep(1.18, 1.26, vZ) * smoothstep(1.75, 1.65, vZ) * step(abs(n.z), 0.86);
         vec3 c = mix(paint, vec3(0.36, 0.45, 0.57), glass * 0.75) * light;
         c = mix(c, vec3(0.24, 0.29, 0.36), vDark);
@@ -4418,7 +4441,7 @@ async function createCity(host, { reducedMotion = false, onFrame, onPick } = {})
   let shift = [0, 0];
 
   function limit(v) {
-    v.x = clamp(v.x, -120, 110); v.y = clamp(v.y, -70, 150);
+    v.x = clamp(v.x, -170, 110); v.y = clamp(v.y, -70, 150);
     v.azimuth = clamp(v.azimuth, -0.75, 0.75);
     v.elevation = clamp(v.elevation, 0.24, 1.5);
     v.distance = clamp(v.distance, 95, 430);
@@ -4448,7 +4471,7 @@ async function createCity(host, { reducedMotion = false, onFrame, onPick } = {})
     raycaster.setFromCamera(new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, 1 - ((clientY - r.top) / r.height) * 2), camera);
     const box = new THREE.Box3(), hit = new THREE.Vector3();
     let best = null, nearest = Infinity;
-    const all = [...city.buildings, { id: 0, n: 'Hospital central', k: 'hospital', b: city.hospital }];
+    const all = [...city.buildings, { id: 0, n: 'National Hospital', k: 'hospital', b: city.hospital }];
     for (const building of all) {
       const [x0, x1, y0, y1, h] = building.b;
       box.min.set(x0, y0, 0); box.max.set(x1, y1, h + 0.8);
@@ -4592,24 +4615,24 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const TOTAL_MW = 320;
 const SOURCES = [
-  { name: 'Solar', share: 32, color: '#f6be5f' },
-  { name: 'Wind', share: 24, color: '#a3aede' },
-  { name: 'Hydro', share: 18, color: '#dfe3d3' },
-  { name: 'Grid', share: 26, color: '#8df08c' },
+  { name: 'Solar', share: 18, color: '#f6be5f' },
+  { name: 'Wind', share: 12, color: '#a3aede' },
+  { name: 'Hydro', share: 34, color: '#dfe3d3' },
+  { name: 'Thermal', share: 36, color: '#8df08c' },
 ];
-const LOAD = [[0, 0], [0.04, 0.03], [0.08, 0.15], [0.12, 0.2], [0.15, 0.17], [0.2, 0.38], [0.23, 0.35], [0.26, 0.48], [0.3, 0.54], [0.35, 0.88], [0.39, 1], [0.43, 0.76], [0.47, 0.64], [0.51, 0.67], [0.56, 0.97], [0.6, 0.68], [0.64, 0.42], [0.68, 0.46], [0.71, 0.43], [0.76, 0.68], [0.8, 0.93], [0.83, 0.96], [0.87, 0.62], [0.9, 0.51], [0.935, 0.59], [0.97, 0.42], [1, 0.36]];
+const LOAD = [[0, 0.22], [0.04, 0.12], [0.08, 0.05], [0.12, 0.02], [0.17, 0], [0.2, 0.14], [0.23, 0.3], [0.27, 0.36], [0.31, 0.55], [0.36, 0.66], [0.41, 0.72], [0.46, 0.68], [0.52, 0.6], [0.58, 0.7], [0.63, 0.67], [0.68, 0.58], [0.72, 0.63], [0.76, 0.86], [0.8, 1], [0.84, 0.96], [0.88, 0.76], [0.92, 0.58], [0.96, 0.4], [1, 0.26]];
 const loadToMW = (v) => Math.round(270 + v * 139);
 
 const EVENTS = [
-  { id: 'crash', title: 'Multi-Vehicle Crash on Interstate 95', level: 'critical', zone: 'North', at: [50, 74], detail: 'Four vehicles involved. Two of three lanes are closed and crews are on site.' },
-  { id: 'grid', title: 'Power Grid Maintenance', level: 'moderate', zone: 'East', at: [13.5, -37], detail: 'Planned work on the overhead line beside Substation 12. Supply is not affected.' },
-  { id: 'festival', title: 'Downtown Music Festival', level: 'moderate', zone: 'South', at: [-31, -35], detail: 'Crowd building at Meridian Green. Expect slower traffic on surrounding streets.' },
+  { id: 'crash', title: 'Multi-Vehicle Crash on Galle Road', level: 'critical', zone: 'Kollupitiya', at: [-146, 30], detail: 'A tuk-tuk and two cars are involved. Two lanes are closed and police are on site.' },
+  { id: 'grid', title: 'Power Grid Maintenance', level: 'moderate', zone: 'Borella', at: [13.5, -37], detail: 'Planned work on the overhead line beside Maradana substation. Supply is not affected.' },
+  { id: 'festival', title: 'Galle Face Music Festival', level: 'moderate', zone: 'Fort', at: [-178, 55], detail: 'Crowd building at Galle Face Green. Expect slower traffic on Galle Road.' },
 ];
 const ZONES = [
-  { name: 'North', alerts: 2, cameras: 812, incidents: 4 },
-  { name: 'South', alerts: 1, cameras: 655, incidents: 2 },
-  { name: 'East', alerts: 2, cameras: 704, incidents: 3 },
-  { name: 'West', alerts: 1, cameras: 676, incidents: 3 },
+  { name: 'Fort', alerts: 2, cameras: 388, incidents: 3 },
+  { name: 'Kollupitiya', alerts: 2, cameras: 312, incidents: 3 },
+  { name: 'Borella', alerts: 1, cameras: 247, incidents: 2 },
+  { name: 'Kotahena', alerts: 1, cameras: 179, incidents: 1 },
 ];
 const FORECASTS = [
   { name: 'Traffic', note: 'Congestion, change on a normal day', tag: '+12%', tone: 'red', bars: [58, 66, 82, 95, 88, 70, 61] },
@@ -4617,7 +4640,7 @@ const FORECASTS = [
   { name: 'Electrical network', note: 'Demand, share of capacity', tag: 'Stable', tone: 'green', bars: [61, 63, 68, 72, 70, 66, 62] },
 ];
 const CAMERAS = [[50, 48], [-50, 48], [50, -20], [-50, -48], [0, 48], [50, 12]];
-const SECTORS = [{ name: 'Sector North', at: [30, 95] }, { name: 'Sector South', at: [-20, -30] }, { name: 'Sector East', at: [85, 20] }, { name: 'Sector West', at: [-75, 30] }];
+const SECTORS = [{ name: 'Fort', at: [-100, 190] }, { name: 'Kollupitiya', at: [-100, -20] }, { name: 'Borella', at: [85, 20] }, { name: 'Kotahena', at: [30, 190] }];
 const SENSORS = [{ name: 'Air sensor AQ-17', at: [-31, -34] }, { name: 'Air sensor AQ-22', at: [39, 13] }, { name: 'Traffic sensor TR-04', at: [50, 48] }, { name: 'Traffic sensor TR-09', at: [-50, 48] }, { name: 'Load sensor EL-31', at: [13, -36] }];
 
 function renderDial() {
@@ -4669,7 +4692,7 @@ function renderLoad(host, id) {
   const points = LOAD.map(([t, v]) => [t * 196, 40 - v * 29]);
   const line = smoothPath(points);
   host.innerHTML = `
-    <svg viewBox="0 0 196 66" role="img" aria-label="Load over 24 hours. Lowest ${loadToMW(0)} MW at midnight, peak ${loadToMW(1)} MW just after 9 AM, now ${TOTAL_MW} MW.">
+    <svg viewBox="0 0 196 66" role="img" aria-label="Load over 24 hours. Lowest ${loadToMW(0)} MW at midnight, peak ${loadToMW(1)} MW around 7 PM, now ${TOTAL_MW} MW.">
       <defs>
         <linearGradient id="${id}Fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
         <linearGradient id="${id}Line"><stop stop-color="#cfe9d8" stop-opacity=".6"/><stop offset=".4" stop-color="#fff"/><stop offset="1" stop-color="#f3dcc0"/></linearGradient>
@@ -4716,7 +4739,7 @@ const SHEETS = {
     <h3>Load over the last 24 hours</h3><div class="load" id="sheetLoad"></div>`],
   events: () => ['Active events', `<ul class="event-rows">${EVENTS.map((e) => `<li><img src="assets/event-${e.id}.webp" width="800" height="492" alt=""><div>${badge(e.level)}<h3>${e.title}</h3><p>${e.zone} zone. ${e.detail}</p><button class="primary" type="button" data-event="${e.id}">Show on map</button></div></li>`).join('')}</ul>`],
   engine: () => ['Predictions for the next 6 hours', `<div class="forecast">${FORECASTS.map((f) => `<section><h3>${f.name} <span class="tag tag--${f.tone}">${f.tag}</span></h3><p>${f.note}</p><div class="bars" role="img" aria-label="Now ${f.bars[0]}%, then ${f.bars.slice(1).join('%, ')}%">${f.bars.map((b) => `<span style="--h:${b}%" title="${b}%"></span>`).join('')}</div><div><span>Now ${f.bars[0]}%</span><span>In 6 h ${f.bars.at(-1)}%</span></div></section>`).join('')}</div>`],
-  watch: () => ['Urban security', `<table><thead><tr><th scope="col">Zone</th><th scope="col">Active cameras</th><th scope="col">Incidents today</th></tr></thead><tbody>${ZONES.map((z) => `<tr><td>${z.name}</td><td>${z.cameras}</td><td>${z.incidents}</td></tr>`).join('')}<tr><td>City</td><td>2,847</td><td>12</td></tr></tbody></table>`],
+  watch: () => ['Urban security', `<table><thead><tr><th scope="col">Zone</th><th scope="col">Active cameras</th><th scope="col">Incidents today</th></tr></thead><tbody>${ZONES.map((z) => `<tr><td>${z.name}</td><td>${z.cameras}</td><td>${z.incidents}</td></tr>`).join('')}<tr><td>City</td><td>1,126</td><td>9</td></tr></tbody></table>`],
   logout: () => ['Log out of Axion City?', '<p style="margin-bottom:18px">Monitoring continues while you are away.</p><button class="primary" type="button" id="confirmLogout">Log out</button>'],
 };
 function openSheet(name) {
@@ -4750,7 +4773,7 @@ const stage = $('#stage');
 const legend = $('#legend');
 let city = null;
 
-const HOSPITAL = { name: 'Hospital central', note: 'Capacity: ', value: '87%', icon: 'hospital', at: [35.4, -29, 28], lift: 46 };
+const HOSPITAL = { name: 'National Hospital', note: 'Capacity: ', value: '87%', icon: 'hospital', at: [35.4, -29, 28], lift: 46 };
 let tip = HOSPITAL;
 function showTip(next) {
   tip = next;
@@ -4760,7 +4783,7 @@ function showTip(next) {
   $('#tipIcon').setAttribute('href', `#i-${next.icon}`);
 }
 
-const PINS = { camera: { at: [-26.5, -12.4, 26.6], lift: 40 }, bank: { at: [7.5, 91.3, 13], lift: 40 } };
+const PINS = { camera: { at: [-26.5, -12.4, 26.6], lift: 40 }, bank: { at: [7.5, 90.5, 18], lift: 30 } };
 const stems = Object.fromEntries($$('[data-stem]').map((el) => [el.dataset.stem, el]));
 const heads = Object.fromEntries($$('[data-pin]').map((el) => [el.dataset.pin, el]));
 let extraPins = [];
@@ -4894,7 +4917,7 @@ $('#full').addEventListener('click', async () => {
 });
 if (!document.fullscreenEnabled) $('#full').hidden = true;
 heads.camera.addEventListener('click', () => select(city?.data.buildings.find((b) => b.k === 'camera')));
-heads.bank.addEventListener('click', () => select(city?.data.buildings.find((b) => b.k === 'bank')));
+heads.bank.addEventListener('click', () => select(city?.data.buildings.find((b) => b.n === 'Town Hall')));
 for (const box of $$('[data-layer]')) box.addEventListener('change', () => { layers[box.dataset.layer] = box.checked; applyLayers(); });
 $('#setMotion').checked = !reducedMotion;
 $('#setMotion').disabled = reducedMotion;
@@ -4919,7 +4942,7 @@ let matches = [];
 let active = -1;
 
 function searchIndex() {
-  const buildings = [{ id: 0, n: 'Hospital central', k: 'hospital' }, ...(city?.data.buildings.filter((b) => b.n) ?? [])];
+  const buildings = [{ id: 0, n: 'National Hospital', k: 'hospital' }, ...(city?.data.buildings.filter((b) => b.n) ?? [])];
   const go = ({ at }) => () => { press(true); setExtraPins([{ at: [...at, 1], label: 'Search result', icon: 'pin', tone: 'cam' }]); city?.flyTo({ x: at[0], y: at[1], distance: 200 }); };
   return [
     ...buildings.map((b) => ({ name: b.n, type: 'Node', icon: KIND_ICONS[b.k] ?? 'building', run: () => { press(true); select(b, true); } })),
