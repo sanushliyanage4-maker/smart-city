@@ -68,24 +68,25 @@
       <a class="brand" href="#overview"><img src="assets/logo.svg" width="26" height="33" alt=""><span>Axion City</span></a>
       <dl class="vitals">
         <div><svg><use href="#i-pulse"/></svg><dt>City health</dt><dd>98%</dd></div>
-        <div><svg><use href="#i-warn"/></svg><dt>Alerts</dt><dd>0</dd></div>
+        <div><svg><use href="#i-warn"/></svg><dt>Alerts</dt><dd>6</dd></div>
         <div><svg><use href="#i-radio"/></svg><dt>Sensors</dt><dd>180K</dd></div>
         <div><svg><use href="#i-device"/></svg><dt>Devices</dt><dd>640K</dd></div>
       </dl>
       <form class="search" id="search" role="search">
         <span class="search__mark"><svg><use href="#i-spark"/></svg></span>
         <input id="query" type="text" placeholder="Search for node, sensor, or sector..." autocomplete="off" role="combobox" aria-label="Search for a node, sensor or sector" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+        <kbd aria-hidden="true">/</kbd>
         <ul class="results" id="results" role="listbox" aria-label="Search results" hidden></ul>
       </form>
       <div class="tools">
-        <button type="button" data-pop="notices" aria-label="Notifications"><svg><use href="#i-bell"/></svg></button>
+        <button type="button" data-pop="notices" aria-label="Notifications"><svg><use href="#i-bell"/></svg><span class="count" id="unread" aria-hidden="true">3</span></button>
         <button type="button" data-pop="settings" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
         <button type="button" data-pop="help" aria-label="Help"><svg><use href="#i-help"/></svg></button>
         <button type="button" class="avatar" data-pop="account" aria-label="Your account"><img src="assets/avatar.svg" width="44" height="44" alt=""></button>
       </div>
     </header>
 
-    <h1>Colombo <small>Sample data</small></h1>
+    <div class="place"><h1>Colombo</h1><p><time id="clock"></time>Sample data</p></div>
 
     <nav class="rail" id="rail" aria-label="City views">
       <a href="#overview" aria-label="Overview" aria-current="page"><svg class="solid" viewBox="0 0 24 24"><path d="M4 4h6.500v9H4zM4 16h6.500v4H4zM13.500 4H20v4h-6.500zM13.500 11H20v9h-6.500z"/></svg></a>

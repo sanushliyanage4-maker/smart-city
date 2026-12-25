@@ -4866,6 +4866,7 @@ function press(threeD) {
 function showView(name, fly = true) {
   current = VIEWS[name] ? name : 'overview';
   const view = VIEWS[current];
+  $('#rail').style.setProperty('--at', Object.keys(VIEWS).indexOf(current));
   for (const link of $$('#rail a')) {
     if (link.hash === `#${current}`) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -4988,6 +4989,12 @@ query.addEventListener('keydown', (e) => {
 });
 results.addEventListener('pointerdown', (e) => { e.preventDefault(); choose(Number(e.target.closest('li')?.dataset.i)); });
 $('#search').addEventListener('submit', (e) => { e.preventDefault(); choose(active); });
+
+const colomboTime = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Colombo', weekday: 'long', hour: '2-digit', minute: '2-digit' });
+function tickClock() { $('#clock').textContent = `${colomboTime.format(new Date())}. `; }
+tickClock();
+setInterval(tickClock, 15000);
+$('#notices').addEventListener('toggle', () => $('#unread').classList.add('is-read'));
 
 renderDial();
 renderLoad($('#load'), 'load');
